@@ -1,0 +1,19 @@
+{
+  "components": [
+    {
+      "label": "Ödeme onaylansın mı?",
+      "type": "checkbox",
+      "id": "Field_approved",
+      "key": "approved"
+    },
+    {
+      "label": "Karar gerekçesi",
+      "type": "textfield",
+      "id": "Field_reason",
+      "key": "decisionReason"
+    }
+  ],
+  "type": "default",
+  "id": "payment-approval-form",
+  "schemaVersion": 16
+}

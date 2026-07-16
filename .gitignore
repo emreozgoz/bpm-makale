@@ -1,0 +1,19 @@
+# .NET
+bin/
+obj/
+*.user
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# IDE
+.vs/
+.idea/
+
+# Claude Code yerel ayarları (makine yolları ve oturum bilgisi içerir)
+.claude/settings.local.json
+
+# Makale metinleri (yayın içeriği; repoya girmez)
+makale.md
+article.en.md

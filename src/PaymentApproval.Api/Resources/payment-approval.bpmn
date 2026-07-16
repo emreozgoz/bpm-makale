@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions_payment_approval" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.x">
+  <bpmn:process id="payment-approval" name="Ödeme Onay Süreci" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1" name="Ödeme talebi alındı">
+      <bpmn:outgoing>Flow_start_validate</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Activity_validate" name="Tutar Doğrulama">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="validate-payment" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_start_validate</bpmn:incoming>
+      <bpmn:outgoing>Flow_validate_gateway</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_amount" name="Tutar &#60;= 1000?" default="Flow_gateway_manual">
+      <bpmn:incoming>Flow_validate_gateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_gateway_auto</bpmn:outgoing>
+      <bpmn:outgoing>Flow_gateway_manual</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Activity_auto" name="Otomatik Onay">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="auto-approve" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_gateway_auto</bpmn:incoming>
+      <bpmn:outgoing>Flow_auto_join</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Activity_manual" name="Manuel Onay">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:assignmentDefinition candidateGroups="payment-approvers" />
+        <zeebe:formDefinition formId="payment-approval-form" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_gateway_manual</bpmn:incoming>
+      <bpmn:outgoing>Flow_manual_join</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_join">
+      <bpmn:incoming>Flow_auto_join</bpmn:incoming>
+      <bpmn:incoming>Flow_manual_join</bpmn:incoming>
+      <bpmn:outgoing>Flow_join_notify</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Activity_notify" name="Sonuç Bildirimi">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="notify-result" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_join_notify</bpmn:incoming>
+      <bpmn:outgoing>Flow_notify_end</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_1" name="Süreç tamamlandı">
+      <bpmn:incoming>Flow_notify_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_start_validate" sourceRef="StartEvent_1" targetRef="Activity_validate" />
+    <bpmn:sequenceFlow id="Flow_validate_gateway" sourceRef="Activity_validate" targetRef="Gateway_amount" />
+    <bpmn:sequenceFlow id="Flow_gateway_auto" name="Evet (&#60;= 1000)" sourceRef="Gateway_amount" targetRef="Activity_auto">
+      <bpmn:conditionExpression xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="bpmn:tFormalExpression">=amount &lt;= 1000</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_gateway_manual" name="Hayır (&#62; 1000)" sourceRef="Gateway_amount" targetRef="Activity_manual" />
+    <bpmn:sequenceFlow id="Flow_auto_join" sourceRef="Activity_auto" targetRef="Gateway_join" />
+    <bpmn:sequenceFlow id="Flow_manual_join" sourceRef="Activity_manual" targetRef="Gateway_join" />
+    <bpmn:sequenceFlow id="Flow_join_notify" sourceRef="Gateway_join" targetRef="Activity_notify" />
+    <bpmn:sequenceFlow id="Flow_notify_end" sourceRef="Activity_notify" targetRef="EndEvent_1" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="payment-approval">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="152" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="138" y="185" width="66" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_validate_di" bpmnElement="Activity_validate">
+        <dc:Bounds x="240" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_amount_di" bpmnElement="Gateway_amount" isMarkerVisible="true">
+        <dc:Bounds x="395" y="135" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="388" y="105" width="64" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_auto_di" bpmnElement="Activity_auto">
+        <dc:Bounds x="500" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_manual_di" bpmnElement="Activity_manual">
+        <dc:Bounds x="500" y="220" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_join_di" bpmnElement="Gateway_join" isMarkerVisible="true">
+        <dc:Bounds x="655" y="135" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_notify_di" bpmnElement="Activity_notify">
+        <dc:Bounds x="760" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_1_di" bpmnElement="EndEvent_1">
+        <dc:Bounds x="922" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="908" y="185" width="66" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_start_validate_di" bpmnElement="Flow_start_validate">
+        <di:waypoint x="188" y="160" />
+        <di:waypoint x="240" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_validate_gateway_di" bpmnElement="Flow_validate_gateway">
+        <di:waypoint x="340" y="160" />
+        <di:waypoint x="395" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_gateway_auto_di" bpmnElement="Flow_gateway_auto">
+        <di:waypoint x="420" y="135" />
+        <di:waypoint x="420" y="120" />
+        <di:waypoint x="500" y="120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="95" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_gateway_manual_di" bpmnElement="Flow_gateway_manual">
+        <di:waypoint x="420" y="185" />
+        <di:waypoint x="420" y="260" />
+        <di:waypoint x="500" y="260" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="428" y="266" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_auto_join_di" bpmnElement="Flow_auto_join">
+        <di:waypoint x="600" y="120" />
+        <di:waypoint x="680" y="120" />
+        <di:waypoint x="680" y="135" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_manual_join_di" bpmnElement="Flow_manual_join">
+        <di:waypoint x="600" y="260" />
+        <di:waypoint x="680" y="260" />
+        <di:waypoint x="680" y="185" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_join_notify_di" bpmnElement="Flow_join_notify">
+        <di:waypoint x="705" y="160" />
+        <di:waypoint x="760" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_notify_end_di" bpmnElement="Flow_notify_end">
+        <di:waypoint x="860" y="160" />
+        <di:waypoint x="922" y="160" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

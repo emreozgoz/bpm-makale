@@ -1,0 +1,49 @@
+@host = http://localhost:5000
+
+### Düşük tutarlı ödeme -> OTOMATİK onay yolu (gateway: amount <= 1000)
+POST {{host}}/api/payments
+Content-Type: application/json
+
+{
+  "amount": 500,
+  "customerId": "C1"
+}
+
+### Yüksek tutarlı ödeme -> MANUEL onay yolu (onayda bekler)
+POST {{host}}/api/payments
+Content-Type: application/json
+
+{
+  "amount": 5000,
+  "customerId": "C2"
+}
+
+### TALEP EDEN: kaydın durumu
+# Yanıttaki status: Processing | PendingApproval | AutoApproved | Approved | Rejected | Canceled | Incident
+# {key} yerine yukarıdaki POST yanıtındaki processInstanceKey'i yazın.
+GET {{host}}/api/payments/1234567890
+
+### ONAYLAYAN: onay bekleyen ödemeler
+GET {{host}}/api/approvals
+
+### ONAYLAYAN: ödemeyi onayla
+# {taskId} yerine GET /api/approvals yanıtındaki taskId'yi yazın.
+POST {{host}}/api/approvals/1234567890/complete
+Content-Type: application/json
+
+{
+  "approved": true,
+  "decisionReason": "Müşteri limiti uygun"
+}
+
+### ONAYLAYAN: ödemeyi reddet
+POST {{host}}/api/approvals/1234567890/complete
+Content-Type: application/json
+
+{
+  "approved": false,
+  "decisionReason": "Tutar limiti aşıyor"
+}
+
+### Güncel BPMN modeli (XML)
+GET {{host}}/api/process/bpmn

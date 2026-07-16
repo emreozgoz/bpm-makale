@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ödeme Onay — BPMN Modeler</title>
+</head>
+<body>
+  <header class="toolbar">
+    <strong class="brand">💳 Ödeme Onay · BPMN Modeler</strong>
+    <div class="actions">
+      <button id="btn-load" title="Backend'deki güncel BPMN'i yükle">↻ Modeli Yükle</button>
+      <button id="btn-deploy" class="primary" title="Düzenlenen modeli Camunda'ya deploy et">🚀 Deploy Et</button>
+      <button id="btn-download" title="Modeli .bpmn olarak indir">⬇ İndir</button>
+    </div>
+    <span id="status" class="status"></span>
+  </header>
+
+  <main class="layout">
+    <!-- Modeler tuvali -->
+    <div id="canvas" class="canvas"></div>
+
+    <!-- Sağ kolon: özellik paneli + rol bazlı ödeme panelleri -->
+    <aside class="sidebar">
+      <div id="properties" class="properties"></div>
+
+      <section class="panel">
+        <!-- Rol seçici: aynı ekranı iki farklı kullanıcı gibi kullanmayı sağlar.
+             Gerçek uygulamada bunun yerine oturum açmış kullanıcının rolü gelir. -->
+        <div class="roles">
+          <button class="role active" data-role="requester">🧾 Talep Eden</button>
+          <button class="role" data-role="approver">✅ Onaylayan</button>
+        </div>
+
+        <!-- TALEP EDEN: ödeme başlatır ve kendi kayıtlarının durumunu izler -->
+        <div id="panel-requester" class="role-panel">
+          <h3>Ödeme Başlat</h3>
+          <label>Tutar (₺)
+            <input id="amount" type="number" value="500" min="1" step="50" />
+          </label>
+          <label>Müşteri No
+            <input id="customerId" type="text" value="C1" />
+          </label>
+          <button id="btn-start" class="primary block">Ödeme Süreci Başlat</button>
+          <pre id="result" class="result"></pre>
+
+          <h3 class="section-title">
+            Kayıtlarım
+            <button id="btn-clear" class="link" title="Listeyi temizle (süreçler silinmez)">temizle</button>
+          </h3>
+          <div id="my-payments" class="list"></div>
+        </div>
+
+        <!-- ONAYLAYAN: bekleyen ödemeleri görür ve karar verir -->
+        <div id="panel-approver" class="role-panel" hidden>
+          <h3 class="section-title">
+            Onay Bekleyenler
+            <button id="btn-refresh" class="link" title="Listeyi yenile">yenile</button>
+          </h3>
+          <div id="approvals" class="list"></div>
+        </div>
+
+        <p class="hint">İzleme: <a href="http://localhost:8081" target="_blank">Operate</a> ·
+          Görevler: <a href="http://localhost:8082" target="_blank">Tasklist</a></p>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

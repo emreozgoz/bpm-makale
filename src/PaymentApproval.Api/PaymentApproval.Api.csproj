@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>PaymentApproval.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Zeebe C# client + DI/HostedService hızlandırıcısı (zb-client'i transitif getirir) -->
+    <PackageReference Include="zb-client-accelerator" Version="2.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- BPMN kaynağı çıktı klasörüne kopyalansın ki açılışta deploy edilebilsin -->
+    <None Update="Resources\payment-approval.bpmn">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Resources\payment-approval-form.form">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
